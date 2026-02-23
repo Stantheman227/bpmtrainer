@@ -1,25 +1,40 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
+import { DownloadButton } from "./DownloadButton";
 
 const navLinks = [
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "Features", href: "#features" },
-  { label: "Conversations", href: "#conversations" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Features", href: "/#features" },
+  { label: "Download", href: "/#download" },
+];
+
+const legalLinks = [
+  { label: "Impressum", href: "/impressum" },
+  { label: "Datenschutz", href: "/datenschutz" },
 ];
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
+  const legalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (legalRef.current && !legalRef.current.contains(e.target as Node)) {
+        setLegalOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   return (
@@ -30,15 +45,15 @@ export function Navbar() {
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? "bg-cream/80 backdrop-blur-xl shadow-[0_1px_0_rgba(26,22,19,0.06)]"
+            ? "bg-white/80 backdrop-blur-xl shadow-[0_1px_0_rgba(26,26,46,0.06)]"
             : "bg-transparent"
         }`}
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between lg:h-20">
             {/* Logo */}
-            <a href="#" className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl gradient-warm">
+            <a href="/" className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange">
                 <svg
                   width="16"
                   height="16"
@@ -52,7 +67,7 @@ export function Navbar() {
                   />
                 </svg>
               </div>
-              <span className="font-[family-name:var(--font-dm-serif)] text-lg text-ink tracking-tight">
+              <span className="text-lg font-bold text-navy tracking-tight">
                 BPMTrainer
               </span>
             </a>
@@ -63,27 +78,58 @@ export function Navbar() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="text-sm font-medium text-ink-light hover:text-ink transition-colors duration-200"
+                  className="text-sm font-medium text-muted hover:text-navy transition-colors duration-200"
                 >
                   {link.label}
                 </a>
               ))}
+
+              {/* Legal Dropdown */}
+              <div className="relative" ref={legalRef}>
+                <button
+                  onClick={() => setLegalOpen(!legalOpen)}
+                  className="flex items-center gap-1 text-sm font-medium text-muted hover:text-navy transition-colors duration-200"
+                >
+                  Legal
+                  <ChevronDown
+                    size={14}
+                    className={`transition-transform duration-200 ${legalOpen ? "rotate-180" : ""}`}
+                  />
+                </button>
+                <AnimatePresence>
+                  {legalOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute top-full right-0 mt-2 w-44 rounded-xl bg-white shadow-lg border border-navy/5 py-2 overflow-hidden"
+                    >
+                      {legalLinks.map((link) => (
+                        <a
+                          key={link.href}
+                          href={link.href}
+                          onClick={() => setLegalOpen(false)}
+                          className="block px-4 py-2 text-sm text-muted hover:text-navy hover:bg-off-white transition-colors"
+                        >
+                          {link.label}
+                        </a>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
 
             {/* Desktop CTA */}
-            <div className="hidden lg:flex items-center gap-4">
-              <a
-                href="#pricing"
-                className="inline-flex items-center justify-center rounded-full gradient-warm px-6 py-2.5 text-sm font-semibold text-white shadow-[0_2px_12px_rgba(232,101,74,0.3)] hover:shadow-[0_4px_20px_rgba(232,101,74,0.4)] transition-all duration-300 hover:-translate-y-0.5"
-              >
-                Start Free
-              </a>
+            <div className="hidden lg:flex items-center">
+              <DownloadButton size="sm" />
             </div>
 
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden p-2 text-ink"
+              className="lg:hidden p-2 text-navy"
               aria-label="Toggle menu"
             >
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -100,7 +146,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-cream/95 backdrop-blur-xl pt-20 px-6 lg:hidden"
+            className="fixed inset-0 z-40 bg-white/95 backdrop-blur-xl pt-20 px-6 lg:hidden"
           >
             <div className="flex flex-col gap-1">
               {navLinks.map((link, i) => (
@@ -111,21 +157,32 @@ export function Navbar() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 }}
                   onClick={() => setMobileOpen(false)}
-                  className="text-2xl font-[family-name:var(--font-dm-serif)] text-ink py-3 border-b border-ink/5"
+                  className="text-2xl font-bold text-navy py-3 border-b border-navy/5"
                 >
                   {link.label}
                 </motion.a>
               ))}
-              <motion.a
-                href="#pricing"
+              {legalLinks.map((link, i) => (
+                <motion.a
+                  key={link.href}
+                  href={link.href}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: (navLinks.length + i) * 0.05 }}
+                  onClick={() => setMobileOpen(false)}
+                  className="text-lg text-muted py-3 border-b border-navy/5"
+                >
+                  {link.label}
+                </motion.a>
+              ))}
+              <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                onClick={() => setMobileOpen(false)}
-                className="mt-6 inline-flex items-center justify-center rounded-full gradient-warm px-8 py-4 text-base font-semibold text-white"
+                className="mt-6"
               >
-                Start Free
-              </motion.a>
+                <DownloadButton size="md" className="w-full" />
+              </motion.div>
             </div>
           </motion.div>
         )}

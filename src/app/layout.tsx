@@ -1,37 +1,29 @@
 import type { Metadata } from "next";
-import { DM_Sans, DM_Serif_Display } from "next/font/google";
+import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const dmSerif = DM_Serif_Display({
-  variable: "--font-dm-serif",
-  subsets: ["latin"],
-  weight: ["400"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "BPMTrainer — The First Fitness Coach That Actually Listens",
+  title: "BPMTrainer — Your AI Coach That Knows Your Body",
   description:
-    "Chat with an AI that knows your sleep, your workouts, your nutrition — and connects the dots. No generic plans. Coaching adapted to YOUR data.",
+    "BPMTrainer is an AI fitness coach with Apple Health integration. Chat-based coaching adapted to your real data. Join the Alpha now.",
   keywords: [
     "AI fitness coach",
-    "personalized workout",
     "Apple Health",
+    "personalized workout",
     "fitness app",
     "AI coaching",
-    "workout planner",
-    "nutrition tracking",
-    "sleep analysis",
+    "BPMTrainer",
   ],
   openGraph: {
-    title: "BPMTrainer — The First Fitness Coach That Actually Listens",
+    title: "BPMTrainer — Your AI Coach That Knows Your Body",
     description:
-      "Chat with an AI that knows your sleep, your workouts, your nutrition — and connects the dots.",
+      "AI fitness coaching powered by your Apple Health data. Join the Alpha.",
     type: "website",
   },
 };
@@ -43,7 +35,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${dmSans.variable} ${dmSerif.variable} noise-bg`}>
+      <body className={spaceGrotesk.variable}>
         {children}
       </body>
     </html>
